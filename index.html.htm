@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الحضارات القديمة - أ. سعيد شعبان</title>
+    <style>
+        :root { --primary: #78350f; --accent: #d97706; --success: #059669; --danger: #dc2626; --bg: #fffbeb; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #fef3c7; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-direction: column; padding: 10px; }
+        .main-card { width: 100%; max-width: 600px; background: white; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); border: 4px solid var(--primary); overflow: hidden; }
+        .top-nav-bar { background: linear-gradient(135deg, var(--primary), #92400e); color: white; padding: 20px; text-align: center; font-size: 20px; font-weight: bold; border-bottom: 3px solid var(--accent); }
+        .content { padding: 30px; text-align: center; }
+        .teacher-img { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--accent); margin-bottom: 20px; object-fit: cover; }
+        input { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid var(--accent); text-align: center; font-size: 16px; margin-bottom: 20px; }
+        .btn-main { background: var(--accent); color: white; border: none; padding: 15px 40px; border-radius: 15px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .stages-nav { display: flex; width: 100%; max-width: 600px; margin-bottom: 15px; border: 2px solid var(--primary); border-radius: 12px; overflow: hidden; }
+        .stage-item { flex: 1; padding: 10px 5px; font-size: 10px; font-weight: bold; text-align: center; color: var(--primary); border-left: 1px solid #fcd34d; }
+        .stage-item.current { background: var(--accent); color: white; }
+        .stage-item.done { background: var(--primary); color: white; }
+        .q-card { background: var(--bg); border-radius: 20px; padding: 25px; margin-bottom: 20px; border: 2px dashed var(--primary); font-size: 18px; font-weight: bold; line-height: 1.5; }
+        .btn-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .btn-opt { background: white; border: 2px solid var(--accent); padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--primary); transition: 0.3s; }
+        .correct { background: var(--success) !important; color: white !important; border-color: #047857 !important; }
+        .wrong { background: var(--danger) !important; color: white !important; border-color: #b91c1c !important; }
+        .feedback { color: var(--danger); font-weight: bold; margin-bottom: 15px; font-size: 16px; display: none; background: #fee2e2; padding: 10px; border-radius: 10px; }
+        .footer-identity { padding: 15px; font-size: 14px; color: var(--primary); font-weight: bold; text-align: center; background: #f8fafc; border-top: 2px solid var(--accent); }
+        .screen { display: none; }
+        .active-screen { display: block; }
+        #final-msg { font-size: 20px; font-weight: bold; color: var(--primary); margin: 20px 0; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <audio id="sWelcome" src="https://archive.org/download/correct_202604/welcome.mp3"></audio>
+    <audio id="sCor" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sErr" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+    <audio id="vCor" src="https://archive.org/download/correct_202604/correct.mp3"></audio>
+    <audio id="vErr" src="https://archive.org/download/correct_202604/wrong.mp3"></audio>
+
+    <div class="stages-nav" id="stagesNav" style="display:none;">
+        <div class="stage-item" id="t0">صواب/خطأ</div><div class="stage-item" id="t1">بم تفسر</div>
+        <div class="stage-item" id="t2">نتائج</div><div class="stage-item" id="t3">أكمل</div>
+        <div class="stage-item" id="t4">المقصود</div><div class="stage-item" id="t5">من هو</div>
+    </div>
+
+    <div class="main-card">
+        <div class="top-nav-bar">تحدي الحضارات القديمة 🏛️</div>
+        <div class="content">
+            <div id="scr-1" class="screen active-screen">
+                <img src="https://i.ibb.co/gKFwNMZ/image.png" class="teacher-img">
+                <h3 style="color:var(--primary);">أ. سعيد شعبان</h3>
+                <input type="text" id="uName" placeholder="أدخل اسمك الثلاثي...">
+                <button id="startBtn" class="btn-main">ابدأ التحدي 🏆</button>
+            </div>
+            <div id="scr-2" class="screen">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--primary); margin-bottom:15px;">
+                    <span id="q-count">السؤال: 1</span><span id="s-val">الدرجة: 0</span>
+                </div>
+                <div class="q-card" id="qText"></div>
+                <div id="feedback" class="feedback"></div>
+                <div class="btn-grid" id="options"></div>
+            </div>
+            <div id="scr-3" class="screen">
+                <div id="final-msg"></div>
+                <button onclick="location.reload()" class="btn-main">إعادة التحدي 🔄</button>
+            </div>
+        </div>
+        <div class="footer-identity">إعداد: أ. سعيد شعبان | 01551625493</div>
+    </div>
+
+<script>
+let score = 0, cur = 0, canAnswer = true, userName = "", startTime;
+const lessonName = "نماذج للحضارات القديمة";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwZPW9fYT-pqjedH8e81aV9lf5ejc9DZ3AmQo2z78sBC9tIatdRkoGSJngHyOFSZRqPmw/exec";
+
+const quiz = [
+    {q: "ارتبطت مواقع معظم الحضارات القديمة في قارة آسيا بوجود الصحاري الواسعة.", ans: 1, opts: ["صواب", "خطأ"], type: 0, corr: "خطأ، التصحيح: بوجود الأنهار العذبة والتربة الخصبة"},
+    {q: "تأسست أول مملكة موحدة في بلاد العراق القديم عام 2350 ق.م على يد الملك سرجون الأول.", ans: 0, opts: ["صواب", "خطأ"], type: 0, corr: "صحيح، هي عبارة صحيحة."},
+    {q: "تعتبر المعبودة 'عشتار' أشهر المعبودات التي عُبدت في بلاد العراق وفينيقيا.", ans: 0, opts: ["صواب", "خطأ"], type: 0, corr: "صحيح، هي عبارة صحيحة."},
+    {q: "سكن السومريون في الأجزاء الشمالية من بلاد العراق القديم.", ans: 1, opts: ["صواب", "خطأ"], type: 0, corr: "خطأ، التصحيح: سكنوا في الأجزاء الجنوبية"},
+    {q: "كان نظام الحكم السائد في مدن بلاد العراق وفينيقيا نظاماً ديمقراطياً خالصاً.", ans: 1, opts: ["صواب", "خطأ"], type: 0, corr: "خطأ، التصحيح: نظاماً ملكياً وراثياً"},
+    {q: "يُعد الفينيقيون أول من استقر على الشريط الساحلي الضيق لشرق البحر المتوسط.", ans: 0, opts: ["صواب", "خطأ"], type: 0, corr: "صحيح، هي عبارة صحيحة."},
+    {q: "تتكون الأبجدية الفينيقية (أقدم أبجدية في التاريخ) من 22 حرفاً.", ans: 0, opts: ["صواب", "خطأ"], type: 0, corr: "صحيح، هي عبارة صحيحة."},
+    {q: "تأثرت حضارات بلاد العراق القديم بالحضارة المصرية في بناء الزقورات على شكل الهرم المدرج.", ans: 0, opts: ["صواب", "خطأ"], type: 0, corr: "صحيح، هي عبارة صحيحة."},
+    {q: "اتبع ملوك الدولة الآشورية سياسة اللين والعدل مع الشعوب التي خضعت لحكمهم.", ans: 1, opts: ["صواب", "خطأ"], type: 0, corr: "خطأ، التصحيح: اتبعوا سياسة العنف والشدة"},
+    {q: "استعان الملك المصري نخاو الثاني بالبحارة الفينيقيين للقيام برحلة للدوران حول أفريقيا.", ans: 0, opts: ["صواب", "خطأ"], type: 0, corr: "صحيح، هي عبارة صحيحة."},
+    {q: "تسمية حضارات بلاد العراق بـ 'بلاد الرافدين' لأنها نشأت:", ans: 2, opts: ["على سواحل البحار", "فوق قمم الجبال", "بين نهري دجلة والفرات", "في الواحات"], type: 1, corr: "بين نهري دجلة والفرات"},
+    {q: "انهيار وسقوط الدولة الآشورية يرجع إلى:", ans: 3, opts: ["قلة الموارد", "زحف الرمال", "إهمال الزراعة", "سياسة العنف وثورات الشعوب"], type: 1, corr: "سياسة العنف وثورات الشعوب"},
+    {q: "الأهمية الكبرى لاختراع الكتابة المسمارية تكمن في:", ans: 0, opts: ["تدوين الأحداث التاريخية والوثائق", "تزيين المعابد", "سهولة التعلم", "كونها تصويرية"], type: 1, corr: "تدوين الأحداث التاريخية والوثائق"},
+    {q: "الهدف الأساسي من تشييد 'الزقورات' في بلاد العراق هو:", ans: 1, opts: ["تخزين الغلال", "إقامة الشعائر الدينية", "سكن الملوك", "مراقبة الأعداء"], type: 1, corr: "إقامة الشعائر الدينية"},
+    {q: "اهتمام الفينيقيين بدراسة الفلك والحساب كان من أجل:", ans: 3, opts: ["بناء الأهرامات", "التنبؤ بالفيضانات", "الترفيه", "مساعدتهم في الملاحة"], type: 1, corr: "مساعدتهم في الملاحة"},
+    {q: "حرص الفينيقيون على بناء الأسوار الحصينة بهدف:", ans: 2, opts: ["حجز السيول", "تنظيم المرور", "حمايتها من الأعداء", "تقسيم الطبقات"], type: 1, corr: "حمايتها من الأعداء"},
+    {q: "شهرة الملك حمورابي ترجع إلى:", ans: 0, opts: ["قوانينه التي ضمت 282 مادة", "اختراع السفن", "توحيد العراق", "طريق الحرير"], type: 1, corr: "قوانينه التي ضمت 282 مادة"},
+    {q: "ساعدت الظروف الطبيعية على قيام الحضارات بسبب:", ans: 1, opts: ["البرودة", "توافر المياه والتربة الخصبة", "ندرة الجبال", "الانعزال"], type: 1, corr: "توافر المياه والتربة الخصبة"},
+    {q: "استيراد المصريين لأخشاب الأرز من فينيقيا كان لـ:", ans: 2, opts: ["صناعة الورق", "وقود للمطابخ", "بناء السفن وتوابيت الملوك", "صناعة الأواني"], type: 1, corr: "بناء السفن وتوابيت الملوك"},
+    {q: "تميز الفينيقيون بالنشاط التجاري نتيجة لـ:", ans: 3, opts: ["كثرة الأنهار", "انعدام الجبال", "فقر التربة", "موقعهم على البحر المتوسط"], type: 1, corr: "موقعهم على البحر المتوسط"},
+    {q: "اتباع ملوك الآشوريين سياسة الشدة والعنف أدى لـ:", ans: 0, opts: ["قيام ثورات وسقوط الدولة", "استقرار الأمن", "توسع الصين", "توقف التجارة"], type: 2, corr: "قيام ثورات وسقوط الدولة"},
+    {q: "اختراع الكتابة المسمارية في العراق أدى لـ:", ans: 2, opts: ["اختفاء الوثائق", "انتشار الجهل", "تدوين التاريخ ونشر العلوم", "بناء الأهرامات"], type: 2, corr: "تدوين التاريخ ونشر العلوم"},
+    {q: "وفاة الإسكندر الأكبر عام 323 ق.م أدى لـ:", ans: 3, opts: ["اتحاد العالم", "عودة السومريين", "اختفاء الفرس", "انقسام إمبراطوريته وظهور الدولة السلوقية"], type: 2, corr: "انقسام إمبراطوريته وظهور الدولة السلوقية"},
+    {q: "استقرار الفينيقيين في مناطق سهلية ضيقة خلفها جبال لبنان أدى لـ:", ans: 0, opts: ["توجههم للبحر والنشاط التجاري", "ترك البلاد", "جفاف المحاصيل", "انغلاقهم"], type: 2, corr: "توجههم للبحر والنشاط التجاري"},
+    {q: "تمكن الأكاديين من السيطرة على المدن السومرية أدى لـ:", ans: 1, opts: ["انقسام العراق", "تأسيس أول مملكة موحدة", "بناء حدائق بابل", "اختراع الأبجدية"], type: 2, corr: "تأسيس أول مملكة موحدة"},
+    {q: "اعتدال المناخ في مناطق قيام الحضارات بآسيا أدى لـ:", ans: 2, opts: ["هجرة السكان", "جفاف التربة", "استقرار السكان واستغلال الموارد", "تجمد الأنهار"], type: 2, corr: "استقرار السكان واستغلال الموارد"},
+    {q: "تواصل الفينيقيين مع المصريين في مجال الصناعة أدى لـ:", ans: 3, opts: ["الصراع", "توقف الملاحة", "منع التبادل", "نقل الفينيقيين لصناعة الخزف عن المصريين"], type: 2, corr: "نقل الفينيقيين لصناعة الخزف عن المصريين"},
+    {q: "نشاط حركة التجارة بين الصين والعالم قديماً أدى لـ:", ans: 0, opts: ["مرور طريق الحرير بالحضارات القديمة", "انعزال الصين", "حروب مدمرة", "توقف الزراعة"], type: 2, corr: "مرور طريق الحرير بالحضارات القديمة"},
+    {q: "وجود سفوح جبال لبنان الوعرة في فينيقيا أدى لـ:", ans: 1, opts: ["ترك الأرض", "تحويل السفوح لمصاطب زراعية", "التوقف عن الزراعة", "فيضان البحار"], type: 2, corr: "تحويل السفوح لمصاطب زراعية"},
+    {q: "ضعف الدولة السلوقية في بلاد الرافدين والشام أدى لـ:", ans: 2, opts: ["عودة الأكاديين", "اتحاد المدن", "وقوع البلاد تحت الاحتلال الفارسي ثم الروماني", "ازدهار الصناعة"], type: 2, corr: "وقوع البلاد تحت الاحتلال الفارسي ثم الروماني"},
+    {q: "يُعد ........ من أوائل الشعوب التي سكنت في جنوب العراق.", ans: 0, opts: ["السومريون", "الآشوريون", "الفينيقيون", "الأكاديون"], type: 3, corr: "السومريون"},
+    {q: "تعتبر مدينة ........ هي العاصمة التي اتخذها الأكاديون لدولتهم.", ans: 1, opts: ["بابل", "أكاد", "نينوى", "صيدا"], type: 3, corr: "أكاد"},
+    {q: "برع الفينيقيون في صناعة الأصبغ المستخرجة من الكائنات البحرية ذات اللون ........", ans: 2, opts: ["الأصفر", "الأخضر", "الأرجواني", "الأسود"], type: 3, corr: "الأرجواني"},
+    {q: "قامت حضارة فينيقيا القديمة على أرض بلاد ........", ans: 3, opts: ["اليمن", "الرافدين", "السند", "الشام"], type: 3, corr: "الشام"},
+    {q: "استعان الملك المصري ........ بالبحارة الفينيقيين للدوران حول أفريقيا.", ans: 0, opts: ["نخاو الثاني", "أحمس الأول", "رمسيس الثاني", "تحتمس الثالث"], type: 3, corr: "نخاو الثاني"},
+    {q: "أول قانون مدون في تاريخ بلاد العراق القديم وضعه الملك ........", ans: 1, opts: ["حمورابي", "أورنمو", "سرجون الثاني", "نبوخذ نصر"], type: 3, corr: "أورنمو"},
+    {q: "تكونت الطبقة ........ في مجتمع بلاد العراق القديم من الملك وكبار رجال الدولة.", ans: 2, opts: ["الدنيا", "العامة", "العليا", "المتوسطة"], type: 3, corr: "العليا"},
+    {q: "انتقلت الأبجدية الفينيقية إلى الإغريق ثم إلى ........ لتصبح أساس الأبجدية الحديثة.", ans: 3, opts: ["الصين", "بلاد الفرس", "الهند", "قارة أوروبا"], type: 3, corr: "قارة أوروبا"},
+    {q: "ظل نظام الحكم في بلاد العراق والشام تحت الاحتلال ........ حتى الفتح الإسلامي.", ans: 0, opts: ["الروماني", "الصيني", "الفينيقي", "السومري"], type: 3, corr: "الروماني"},
+    {q: "نشأت الحضارة الآشورية في الجزء ........ من بلاد العراق.", ans: 1, opts: ["الجنوبي", "الشمالي", "الأوسط", "الشرقي"], type: 3, corr: "الشمالي"},
+    {q: "هرم مدرج يُبنى عليه معبد في بلاد العراق القديم من الطوب الطيني:", ans: 1, opts: ["المسلة", "الزقورة", "القلعة", "القبر الجنائزي"], type: 4, corr: "الزقورة"},
+    {q: "رموز تشبه رؤوس المسامير تكتب بأداة خشبية على ألواح من الطين:", ans: 2, opts: ["الهيروغليفية", "الأبجدية", "الكتابة المسمارية", "الخط المسند"], type: 4, corr: "الكتابة المسمارية"},
+    {q: "تشريعات قانونية دُونت وضمت 282 مادة وكفلت حقوق المرأة:", ans: 1, opts: ["قانون أورنمو", "تشريعات حمورابي", "شريعة بابل", "القوانين الدولية"], type: 4, corr: "تشريعات حمورابي"},
+    {q: "طريق تجاري قديم يربط الصين بوسط آسيا وأوروبا:", ans: 2, opts: ["طريق البخور", "طريق اللؤلؤ", "طريق الحرير", "ممر التجارة"], type: 4, corr: "طريق الحرير"},
+    {q: "مصطلح أطلق على بلاد العراق القديم لوقوعها بين نهري دجلة والفرات:", ans: 3, opts: ["بلاد الشام", "الأرخبيل", "الجزيرة", "بلاد الرافدين"], type: 4, corr: "بلاد الرافدين"},
+    {q: "ملك أكادي تمكن من السيطرة على المدن السومرية وتأسيس أول مملكة موحدة:", ans: 1, opts: ["أورنمو", "سرجون الأول", "سرجون الثاني", "حمورابي"], type: 5, corr: "سرجون الأول"},
+    {q: "ملك آشوري اشتهر بإنجازاته الحربية الكبرى وسيطر على بلاد العراق والشام:", ans: 2, opts: ["حمورابي", "نبوخذ نصر", "سرجون الثاني", "الإسكندر الأكبر"], type: 5, corr: "سرجون الثاني"},
+    {q: "أشهر ملوك الدولة البابلية الأولى، أنشأ إمبراطورية واسعة ووضع تشريعات قانونية:", ans: 0, opts: ["حمورابي", "سرجون الأول", "أورنمو", "سلوقس"], type: 5, corr: "حمورابي"},
+    {q: "ملك من مقدونيا نجح في هزيمة الفرس وضم بلاد العراق وفينيقيا لإمبراطوريته:", ans: 2, opts: ["يوليوس قيصر", "بطليموس الأول", "الإسكندر الأكبر", "فيليب الثاني"], type: 5, corr: "الإسكندر الأكبر"},
+    {q: "ملك سومري شهير، كتب أول قانون مدون في تاريخ بلاد العراق القديم:", ans: 2, opts: ["حمورابي", "سرجون الثاني", "أورنمو", "الآشوريين"], type: 5, corr: "أورنمو"}
+];
+
+const vCor = document.getElementById('vCor'), vErr = document.getElementById('vErr');
+
+document.getElementById('startBtn').onclick = () => {
+    userName = document.getElementById('uName').value;
+    if(userName.length < 3) return alert("أدخل الاسم الثلاثي");
+    startTime = new Date();
+    document.getElementById('sWelcome').play();
+    document.getElementById('scr-1').classList.remove('active-screen');
+    document.getElementById('scr-2').classList.add('active-screen');
+    document.getElementById('stagesNav').style.display = 'flex';
+    loadQ();
+};
+
+function loadQ() {
+    const q = quiz[cur];
+    document.getElementById('qText').innerText = q.q;
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('q-count').innerText = "السؤال: " + (cur+1);
+    document.querySelectorAll('.stage-item').forEach((el, i) => {
+        el.className = 'stage-item ' + (i === q.type ? 'current' : i < q.type ? 'done' : '');
+    });
+    const optsDiv = document.getElementById('options');
+    optsDiv.innerHTML = "";
+    let buttons = [];
+    q.opts.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn-opt'; b.innerText = o;
+        b.onclick = () => check(i, b, buttons);
+        optsDiv.appendChild(b);
+        buttons.push(b);
+    });
+}
+
+function check(i, b, btns) {
+    if(!canAnswer) return;
+    canAnswer = false;
+    const feedback = document.getElementById('feedback');
+    if(i === quiz[cur].ans) {
+        score++; b.classList.add('correct');
+        document.getElementById('sCor').play();
+        setTimeout(() => vCor.play(), 300);
+    } else {
+        b.classList.add('wrong');
+        btns[quiz[cur].ans].classList.add('correct');
+        document.getElementById('sErr').play();
+        feedback.innerText = quiz[cur].corr;
+        feedback.style.display = 'block';
+        setTimeout(() => vErr.play(), 300);
+    }
+    document.getElementById('s-val').innerText = "الدرجة: " + score;
+}
+
+function nextQ() {
+    cur++;
+    canAnswer = true;
+    if(cur < quiz.length) loadQ();
+    else sendResult();
+}
+
+function sendResult() {
+    const duration = Math.round((new Date() - startTime) / 1000);
+    const params = new URLSearchParams({name: userName, lesson: lessonName, score: score, duration: duration});
+    fetch(GAS_URL, { method: 'POST', mode: 'no-cors', body: params })
+    .then(() => { 
+        document.getElementById('scr-2').classList.remove('active-screen');
+        document.getElementById('scr-3').classList.add('active-screen');
+        document.getElementById('stagesNav').style.display = 'none';
+        
+        let message = "";
+        const percentage = (score / quiz.length) * 100;
+
+        if (percentage >= 85) {
+            message = "أهلاً " + userName + "، ممتاز يا بطل! 🌟 درجتك " + score + " من " + quiz.length + ". أداء رائع يعكس تفوقك، تم إرسالها إلى أ: سعيد شعبان.";
+        } else if (percentage >= 50) {
+            message = "أهلاً " + userName + "، جيد جداً! 👏 حصلت على " + score + " من " + quiz.length + ". راجع أخطاءك لتصبح أفضل، تم إرسالها إلى أ: سعيد شعبان.";
+        } else {
+            message = "أهلاً " + userName + "، تحتاج للمحاولة مرة أخرى! 💪 حصلت على " + score + " من " + quiz.length + ". حاول مجدداً لتتحسن، تم إرسالها إلى أ: سعيد شعبان.";
+        }
+        document.getElementById('final-msg').innerText = message;
+    });
+}
+
+vCor.onended = nextQ;
+vErr.onended = nextQ;
+</script>
+</body>
+</html>
